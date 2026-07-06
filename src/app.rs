@@ -3,6 +3,7 @@ use git2::Oid;
 
 pub struct App {
     pub contributors: Vec<Contributor>,
+    pub pinned_count: usize,
     pub filtered: Vec<usize>,
     pub selected: Vec<usize>,
     pub cursor: usize,
@@ -16,12 +17,14 @@ pub struct App {
 impl App {
     pub fn new(
         contributors: Vec<Contributor>,
+        pinned_count: usize,
         commit_msg: String,
         commit_id: Oid,
     ) -> Self {
         let filtered: Vec<usize> = (0..contributors.len()).collect();
         let mut app = Self {
             contributors,
+            pinned_count,
             filtered,
             selected: Vec::new(),
             cursor: 0,
@@ -76,7 +79,14 @@ impl App {
                     matcher.fuzzy_match(&haystack, &self.search).map(|score| (i, score))
                 })
                 .collect();
-            scored.sort_by(|a, b| b.1.cmp(&a.1));
+            
+            // Sort by: pinned first, then by score within each group
+            scored.sort_by(|a, b| {
+                let a_pinned = a.0 < self.pinned_count;
+                let b_pinned = b.0 < self.pinned_count;
+                b_pinned.cmp(&a_pinned).then(b.1.cmp(&a.1))
+            });
+            
             self.filtered = scored.into_iter().map(|(i, _)| i).collect();
         }
 

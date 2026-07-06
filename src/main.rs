@@ -36,6 +36,7 @@ fn main() -> anyhow::Result<()> {
         .collect();
 
     // Merge: pinned first (in file order), then git history
+    let pinned_count = pinned.len();
     let contributors: Vec<_> = pinned.into_iter().chain(unique_git).collect();
 
     if contributors.is_empty() {
@@ -45,7 +46,7 @@ fn main() -> anyhow::Result<()> {
 
     let (commit_msg, commit_id) = git::get_latest_commit_info(&repo)?;
 
-    let mut app = App::new(contributors, commit_msg.clone(), commit_id);
+    let mut app = App::new(contributors, pinned_count, commit_msg.clone(), commit_id);
 
     let selected = ui::run(&mut app, &repo)?;
 
