@@ -8,10 +8,10 @@ repository = "https://github.com/tomhuettmann/cac"
 authors = ["Tom Hüttmann"]
 
 [dependencies]
-git2 = { version = "0.21", features = ["vendored-libgit2", "vendored-openssl"] }
+git2 = { version = "0.22", features = ["vendored-libgit2", "vendored-openssl"] }
 ratatui = "0.30"
 crossterm = "0.29"
 clap = { version = "4", features = ["derive"] }
 fuzzy-matcher = "0.3"
 anyhow = "1"
-dirs = "5"
+dirs = "7"
